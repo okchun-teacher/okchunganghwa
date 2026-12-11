@@ -213,6 +213,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .pcard{max-width:760px!important}
 .pcard #pfImg{display:block;width:100%;height:auto;border-radius:4px;margin:8px 0}
 .pfpick{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0}.pfpick label{display:flex;align-items:center;gap:6px;font-weight:700}.pfpick select{min-height:36px;font:inherit;padding:2px 6px}
+#chs{z-index:65}
+#dlg.rn{z-index:65}
+#dlgB p.rnsay{font-style:italic;color:#5b3b1d;border-left:3px solid var(--blood2);padding:2px 0 2px 10px}
+#dlgOk:disabled{opacity:.55;cursor:not-allowed}
+.rnbtn{width:100%;margin:-2px 0 8px}
+.heroname[readonly]{background:#e9dcb8;color:var(--ink2)}
 .pfsave{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
 .dexi.best{border-color:var(--gold2);box-shadow:0 0 14px rgba(239,203,98,.5)}
 .relics{display:grid;grid-template-columns:1fr;gap:8px}
@@ -928,6 +934,7 @@ textarea{width:100%;min-height:240px;resize:vertical;background:#f7ecc8;color:va
   <p class="credits fine"><b>글꼴</b> · Google Fonts에서 제공하는 무료 글꼴 Noto Serif KR, Cinzel, UnifrakturCook을 사용했어요.</p>
   <p class="credits fine"><b>저장과 개인정보</b> · 진행 상황은 이 기기의 브라우저에 저장됩니다. 다른 기기나 다른 브라우저로 바꾸면 이어지지 않고, 브라우저 데이터를 지우면 사라져요. 개인정보는 일절 수집하지 않으며, 별도의 서버를 운영하지 않습니다. 여러 반이 같은 기기를 쓸 때는 맨 아래 <b>기록 초기화</b> 를 두 번 누르면 처음부터 시작할 수 있어요.</p>
   <details class="upd"><summary>업데이트 내역</summary><ul>
+    <li><b>2026.12</b> · 📜 이름 새기기 의식이 생겼어요. 서기관 「잿빛 깃펜」에게 용사 이름을 바꿀 수 있어요. 첫 번째는 무료, 그다음부터는 골드가 들어요.</li>
     <li><b>2026.12</b> · 기록 초기화 버튼이 제대로 작동하도록 고쳤어요. 같은 기기를 여러 반이 쓸 때 처음부터 다시 시작할 수 있어요.</li>
     <li><b>2026.12</b> · 축복서와 가호의 수정을 사면 바로 켜지고, 어디서 켜고 끄는지 알림으로 알려 줘요.</li>
     <li><b>2026.12</b> · 방패와 갑옷 0∼18단계 그림을 새로 그렸어요. 누비 → 가죽 → 사슬 → 기사 → 얼음·용암·용비늘 순서로 모양이 달라져요.</li>
@@ -942,7 +949,7 @@ textarea{width:100%;min-height:240px;resize:vertical;background:#f7ecc8;color:va
     <li><b>이전</b> · 3∼6학년 수준에 맞춰 문장과 문법 문제를 나누고, 폭력적이거나 부정적인 단어를 정리했어요.</li>
   </ul></details>
   <p class="credits fine">강화 도트 이펙트: pixelfx (MIT License, © 2026 Patch · Hugo Duprez) 일부를 사용했어요.</p>
-  <p class="credits ver">단어의 대장간 · 버전 2026.12.10b</p>
+  <p class="credits ver">단어의 대장간 · 버전 2026.12.10d</p>
 </div>
 
 <div class="modal award" id="award" role="dialog" aria-modal="true" aria-labelledby="awName" hidden>
@@ -1020,6 +1027,7 @@ textarea{width:100%;min-height:240px;resize:vertical;background:#f7ecc8;color:va
     <p class="note">저장한 그림을 친구나 선생님께 보여 줄 수 있어요. 휴대폰에서는 그림을 길게 눌러 저장해도 돼요.</p>
     <div class="row">
       <button class="btn" id="pfClose" type="button">닫기</button>
+      <button class="btn" id="pfRename" type="button">📜 이름 바꾸기</button>
       <a class="enh pfsave" id="pfSave" href="#" download="profile.png">이미지로 저장</a>
     </div>
   </div>
@@ -1065,6 +1073,7 @@ textarea{width:100%;min-height:240px;resize:vertical;background:#f7ecc8;color:va
     </div>
     <div class="sub">③ 용사 이름 <small style="font-weight:400">(실명 대신 별명을 써 주세요 · 8글자까지)</small></div>
     <input id="heroName" class="heroname" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="예: 불꽃용사" aria-label="용사 이름">
+    <button class="btn rnbtn" id="btnRename" type="button" hidden>📜 이름 새기기 의식</button>
     <p class="note" id="introCount"></p>
     <div id="introTut">
       <div class="tut">
@@ -2025,6 +2034,35 @@ function renderInv(){
 function buyInv(){if(S.invCap>=INVMAX)return;var p=INVP[S.invCap-1];if(gLow(p))return;payG(p);S.invCap++;sfx('coin');addLog('🎒 무기 보관함을 '+S.invCap+'칸으로 넓혔습니다.','g');save();renderAll()}
 $('inv').addEventListener('click',function(e){var b=e.target.closest('.islot[data-i]');if(b)invAsk(+b.getAttribute('data-i'))});
 $('btnInv').onclick=buyInv;
+
+/* ---------- 이름 새기기 의식 ---------- */
+var RN_COST=[0,3000,6000,10000];
+function rnCost(){var n=S.renames|0;return RN_COST[Math.min(n,RN_COST.length-1)]}
+function rnCostTxt(){var c=rnCost();return c?fmt(c)+' G':'첫 번째는 무료'}
+function renameRitual(){
+  if(busy)return;var c=rnCost(),low=c>0&&S.gold<c,n=S.renames|0;
+  openDlg('이름을 다시 새길까요?',
+   '<p>대장간 장부에는 용사의 이름이 <b>불꽃 잉크</b>로 새겨져 있어요. 한번 새긴 이름은 망치로 두드려도 지워지지 않지요.</p>'+
+   '<p>장부를 지키는 늙은 서기관 <b>「잿빛 깃펜」</b>만이 옛 이름을 재로 날리고 새 이름을 새길 수 있어요.</p>'+
+   '<p class="rnsay">'+(n===0?'“처음 찾아온 용사로군. 첫 의식은 축하 선물로 공짜로 해 주지.”':'“또 왔는가? 불꽃 잉크는 귀하다네. 이번엔 '+fmt(c)+' G를 받아야겠군.”')+'</p>'+
+   '<p>지금 이름 <b>'+esc(S.name||'이름 없음')+'</b> · 잉크값 <b>'+(c?fmt(c)+' G':'무료')+'</b>'+(low?' · <b style="color:var(--blood2)">골드 부족</b>':'')+'</p>'+
+   '<input id="rnInput" class="heroname" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="새 이름 (8글자까지)" aria-label="새 용사 이름">'+
+   '<p class="note">실명 대신 별명을 써 주세요. 의식을 올릴수록 잉크값이 올라요 (무료 → 3,000 → 6,000 → 10,000 G).</p>',
+   low?'골드 부족':'새기기'+(c?' · '+fmt(c)+' G':' · 무료'),function(){
+     var v=cleanName(($('rnInput')||{}).value);
+     if(!v||v===S.name||(c&&S.gold<c))return;
+     var old=S.name;if(c)payG(c);S.renames=n+1;S.name=v;sfx('coin');
+     addLog('📜 잿빛 깃펜이 장부에 새 이름을 새겼어요: '+(old||'이름 없음')+' → '+v+(c?' (−'+fmt(c)+' G)':' (무료)'),'g');
+     save();renderAll();if(!$('intro').hidden){$('heroName').value=S.name;renderSetup()}if(!$('prof').hidden)openProfile();
+     qAward({kind:'📜 이름 새기기 의식',name:'「'+heroT(v)+'」',desc:'잿빛 깃펜이 장부에 새 이름을 새겼어요.',gain:'옛 이름 <b>'+esc(old||'이름 없음')+'</b> → 새 이름 <b>'+esc(v)+'</b><br>다음 의식 잉크값 <b>'+rnCostTxt()+'</b>'});
+   });
+  $('dlg').classList.add('rn');var ok=$('dlgOk'),inp=$('rnInput');
+  function chk(){var v=cleanName(inp.value);ok.disabled=low||!v||v===S.name}
+  chk();inp.addEventListener('input',chk);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(!ok.disabled)ok.click()}});
+  setTimeout(function(){try{inp.focus()}catch(e){}},50);
+}
+$('btnRename').onclick=renameRitual;$('pfRename').onclick=renameRitual;
 /* ---------- +20 / +21 / +22 연출 (중세 두루마리: 양피지가 펼쳐지고 글이 쓰이고 밀랍 인장이 찍힌다) ---------- */
 var cineOn=false,cineQ=[],cineRan=false;
 var CINE_NO=/[#&]nocine\b/.test(location.hash||'');
@@ -2269,7 +2307,7 @@ $('awOk').onclick=closeAward;
 $('awCard').onclick=function(){if(this._c)makeCard(this._c)};
 $('awEquip').onclick=function(){var id=this.getAttribute('data-t');if(id){S.title=id;ttlKey='';save();renderAll()}closeAward()};
 var dlgFn=null;
-function openDlg(title,html,okTxt,fn){$('dlgT').textContent=title;$('dlgB').innerHTML=html;$('dlgOk').textContent=okTxt;dlgFn=fn;$('dlg').hidden=false;try{$('dlgNo').focus()}catch(e){}}
+function openDlg(title,html,okTxt,fn){$('dlg').classList.remove('rn');$('dlgOk').disabled=false;$('dlgT').textContent=title;$('dlgB').innerHTML=html;$('dlgOk').textContent=okTxt;dlgFn=fn;$('dlg').hidden=false;try{$('dlgNo').focus()}catch(e){}}
 $('dlgNo').onclick=function(){$('dlg').hidden=true;dlgFn=null};
 $('dlgOk').onclick=function(){var f=dlgFn;$('dlg').hidden=true;dlgFn=null;if(f)f()};
 
@@ -3404,7 +3442,7 @@ function cleanName(v){return String(v||'').replace(/[<>&"'`]/g,'').replace(/\s+/
 function renderSetup(){
   Array.prototype.forEach.call(document.querySelectorAll('#pickGrade .pk'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-g')===setup.g))});
   Array.prototype.forEach.call(document.querySelectorAll('#pickDiff .pk'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-d')===setup.d));if(b.getAttribute('data-d')==='extreme')b.disabled=setup.g!==6});
-  var nmv=cleanName($('heroName').value),ready=!!(setup.g&&setup.d&&(S.started||nmv)),st=$('btnStart');
+  var hn=$('heroName');hn.readOnly=!!S.started;$('btnRename').hidden=!S.started;if(S.started)$('btnRename').textContent='📜 이름 새기기 의식 · '+rnCostTxt();var nmv=cleanName($('heroName').value),ready=!!(setup.g&&setup.d&&(S.started||nmv)),st=$('btnStart');
   st.disabled=!ready;
   $('startTxt').textContent=!setup.g?'학년을 골라 주세요':!setup.d?'난이도를 골라 주세요':(!S.started&&!nmv)?'용사 이름을 적어 주세요':S.started?'적용하기':'1,000 골드로 시작하기';
   $('btnCloseSetup').hidden=!closable();
@@ -3429,7 +3467,7 @@ $('heroName').addEventListener('input',renderSetup);
 $('btnCloseSetup').onclick=function(){$('intro').hidden=true};
 $('btnStart').onclick=function(){
   if(!setup.g||!setup.d)return;
-  var first=!S.started;var nn=cleanName($('heroName').value);if(first&&!nn)return;if(nn)S.name=nn;
+  var first=!S.started;var nn=cleanName($('heroName').value);if(first&&!nn)return;if(first&&nn)S.name=nn;
   var xchg=(S.diff==='extreme')!==(setup.d==='extreme');S.grade=setup.g;S.diff=setup.d;S.started=true;S.lastIdx=-1;if(xchg){S.range='all';$('rangeSel').removeAttribute('data-n')}
   if(!first)addLog('학년 '+S.grade+' · '+cfg().name+'(으)로 바꿨습니다.','g');
   newQuestion();save();renderAll();loadWords();
